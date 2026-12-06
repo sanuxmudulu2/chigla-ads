@@ -305,6 +305,22 @@ class SupabaseOAuthProvider {
 // MCP client helpers
 // ---------------------------------------------------------------------------
 
+// Recognizes a dead OAuth token (refresh token expired/revoked, or issued
+// under an OAuth client TikTok no longer honors — e.g. after the redirect_uri
+// changed in the Netlify -> Vercel move) and turns the SDK's raw OAuth error
+// into an actionable message naming the connection. No code fix can revive a
+// dead refresh token — only the operator re-authorizing it (TikTok login)
+// can — so this just makes the dashboard say so instead of showing raw SDK text.
+function describeAuthFailure(err, conn) {
+  const code = err?.errorCode;
+  const authy =
+    code === "invalid_grant" || code === "invalid_client" || code === "unauthorized_client" ||
+    /refresh token|invalid_grant|invalid_client|unauthoriz/i.test(err?.message || "");
+  if (!authy) return null;
+  const who = conn?.label || conn?.tiktok_email || conn?.tiktok_display_name || "this TikTok Business Center";
+  return `TikTok session expired for "${who}" — open Resources, click "Connect TikTok Ads" and reauthorize this account (it reconnects the same Business Center, nothing is lost), then try again. (${err.message})`;
+}
+
 async function connectMcp({ provider, serverUrl }) {
   const transport = new StreamableHTTPClientTransport(new URL(serverUrl), {
     authProvider: provider,
@@ -1602,6 +1618,7 @@ module.exports = {
   json,
   SupabaseOAuthProvider,
   connectMcp,
+  describeAuthFailure,
   mcpCall,
   dashboardToday,
   discoverAndStoreAdvertisers,

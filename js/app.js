@@ -4417,12 +4417,13 @@ function renderSelectedConnection() {
 
   const net = String(c.affiliate_network || "GLITCHY").toUpperCase();
   const saving = tiktokState.savingNetwork === c.id;
+  const needsReconnect = String(c.status || "").toLowerCase() === "error";
 
   wrap.innerHTML = `
     <div class="tk-conn">
       <div class="tk-conn-head">
         <div class="tk-conn-id">
-          <div class="tk-conn-label">${escapeHtml(connBcName(c))}</div>
+          <div class="tk-conn-label">${escapeHtml(connBcName(c))}${needsReconnect ? ` <span class="tk-reconnect-badge" title="TikTok session expired — click Connect TikTok Ads to reauthorize">⚠ Reconnect needed</span>` : ""}</div>
           <div class="tk-conn-sub">${escapeHtml(c.tiktok_email || c.tiktok_display_name || "")}</div>
         </div>
         <div class="tk-conn-right">

@@ -36,6 +36,7 @@ const {
   resolveConfig,
   SupabaseOAuthProvider,
   connectMcp,
+  describeAuthFailure,
   normalizeNetwork,
   json,
 } = require("./_shared/tiktok-mcp");
@@ -126,7 +127,7 @@ async function validateFormAction(supabase, body) {
     const r = await withClient(supabase, conn, (client) => validateFormForAdvertisers(client, pageId, approved));
     return json(200, r);
   } catch (err) {
-    return json(200, { page_id: pageId, ok: false, name: null, checks: [], error: err.message });
+    return json(200, { page_id: pageId, ok: false, name: null, checks: [], error: describeAuthFailure(err, conn) || err.message });
   }
 }
 
@@ -252,7 +253,7 @@ async function resources(supabase, body) {
       out.advertisers.push(row);
     }
   }).catch((err) => {
-    out.blockers.push(`Preflight failed: ${err.message}`);
+    out.blockers.push(describeAuthFailure(err, conn) || `Preflight failed: ${err.message}`);
   });
 
   // Identity is always Auto — no selection.
@@ -557,6 +558,7 @@ async function createBatch(supabase, body) {
       }
     }
   }).catch((err) => {
+    const friendly = describeAuthFailure(err, conn);
     for (let i = 0; i < advertiserIds.length; i++) {
       if (!results.some((r) => r.advertiser_id === advertiserIds[i])) {
         results.push({
@@ -564,7 +566,7 @@ async function createBatch(supabase, body) {
           advertiser_name: byId.get(advertiserIds[i])?.advertiser_name || advertiserIds[i],
           campaign_name: names[i],
           status: "Failed",
-          error: err.message,
+          error: friendly || err.message,
         });
       }
     }
