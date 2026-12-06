@@ -4280,6 +4280,8 @@ function wireTiktokEvents() {
     }
     const disconnectBtn = e.target.closest("[data-tk-disconnect]");
     if (disconnectBtn) disconnectConnection(disconnectBtn.dataset.tkDisconnect);
+    const reconnectBtn = e.target.closest("[data-tk-reconnect]");
+    if (reconnectBtn) reconnectTiktok(reconnectBtn.dataset.tkReconnect);
   });
 
   document.getElementById("tiktokPwCancel").addEventListener("click", closeTiktokPwModal);
@@ -4423,10 +4425,11 @@ function renderSelectedConnection() {
     <div class="tk-conn">
       <div class="tk-conn-head">
         <div class="tk-conn-id">
-          <div class="tk-conn-label">${escapeHtml(connBcName(c))}${needsReconnect ? ` <span class="tk-reconnect-badge" title="TikTok session expired — click Connect TikTok Ads to reauthorize">⚠ Reconnect needed</span>` : ""}</div>
+          <div class="tk-conn-label">${escapeHtml(connBcName(c))}</div>
           <div class="tk-conn-sub">${escapeHtml(c.tiktok_email || c.tiktok_display_name || "")}</div>
         </div>
         <div class="tk-conn-right">
+          ${needsReconnect ? `<button class="tk-reconnect" data-tk-reconnect="${c.id}" title="TikTok session expired — reauthorize this Business Center">⟳ Reconnect</button>` : ""}
           <div class="tk-net-toggle${saving ? " saving" : ""}" title="Affiliate network for this Business Center's campaigns">
             <button class="${net === "GLITCHY" ? "active" : ""}" data-tk-net="GLITCHY" data-tk-conn="${c.id}" ${saving ? "disabled" : ""}>Glitchy</button>
             <button class="${net === "MABAC" ? "active" : ""}" data-tk-net="MABAC" data-tk-conn="${c.id}" ${saving ? "disabled" : ""}>Mabac</button>
@@ -4507,6 +4510,32 @@ async function connectTiktok() {
       return;
     }
     // Full-page redirect — survives AdsPower profiles / popup blockers.
+    window.location.assign(authorizeUrl);
+  } catch (err) {
+    setStatus(`Couldn't start TikTok authentication: ${err.message}`, true);
+  }
+}
+
+// Reauthorizes a Business Center whose refresh token died (see
+// describeAuthFailure in _shared/tiktok-mcp.js). The callback upserts on
+// tiktok_core_user_id, so re-authorizing the SAME TikTok account in this
+// browser profile refreshes this exact connection's tokens — tracked
+// accounts/campaigns are untouched (discoverAndStoreAdvertisers never
+// touches `tracked`).
+async function reconnectTiktok(connectionId) {
+  const conn = tiktokState.connections.find((c) => c.id === connectionId);
+  const who = conn ? (conn.tiktok_email || conn.tiktok_display_name || connBcName(conn)) : "this Business Center";
+  const password = await askTiktokPassword({
+    title: "Reconnect TikTok",
+    hint: `Enter the dashboard password. You'll be sent to TikTok — sign in with "${who}" in this browser profile to reauthorize it. The same Business Center reconnects; nothing is lost.`,
+  });
+  if (!password) return;
+  try {
+    const { authorizeUrl } = await startTiktokAuth(password, "");
+    if (!authorizeUrl) {
+      setStatus("TikTok did not return an authorization URL.", true);
+      return;
+    }
     window.location.assign(authorizeUrl);
   } catch (err) {
     setStatus(`Couldn't start TikTok authentication: ${err.message}`, true);

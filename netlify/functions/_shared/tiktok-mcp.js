@@ -318,7 +318,7 @@ function describeAuthFailure(err, conn) {
     /refresh token|invalid_grant|invalid_client|unauthoriz/i.test(err?.message || "");
   if (!authy) return null;
   const who = conn?.label || conn?.tiktok_email || conn?.tiktok_display_name || "this TikTok Business Center";
-  return `TikTok session expired for "${who}" — open Resources, click "Connect TikTok Ads" and reauthorize this account (it reconnects the same Business Center, nothing is lost), then try again. (${err.message})`;
+  return `TikTok session expired for "${who}" — go to the TikTok Ads page and click Reconnect on this Business Center (nothing is lost), then try again. (${err.message})`;
 }
 
 async function connectMcp({ provider, serverUrl }) {

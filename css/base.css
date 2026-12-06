@@ -868,14 +868,16 @@ tr.expanded + tr.row-detail .row-detail-inner { max-height: 640px; overflow-y: a
 .tk-conn-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
 .tk-conn-id { min-width: 0; }
 .tk-conn-label { font-weight: 700; font-size: 13.5px; }
-.tk-reconnect-badge {
-  display: inline-flex; align-items: center; gap: 3px;
-  font-family: var(--font-body); font-size: 10.5px; font-weight: 700;
-  padding: 2px 7px; border-radius: 6px; margin-left: 4px; vertical-align: middle;
-  background: color-mix(in srgb, var(--danger) 14%, var(--bg-2));
-  border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent);
-  color: var(--danger);
+
+.tk-reconnect {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-family: var(--font-body); font-size: 11px; font-weight: 700;
+  padding: 5px 10px; border-radius: 7px; cursor: pointer;
+  background: color-mix(in srgb, var(--accent) 18%, var(--bg-2));
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  color: var(--accent); transition: all 0.15s var(--ease);
 }
+.tk-reconnect:hover { background: color-mix(in srgb, var(--accent) 30%, var(--bg-2)); border-color: var(--accent); }
 .tk-conn-sub { font-size: 11px; color: var(--text-2); margin-top: 2px; }
 
 .tk-modal-actions { flex-wrap: wrap; }
